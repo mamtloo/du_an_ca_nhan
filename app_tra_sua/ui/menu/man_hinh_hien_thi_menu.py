@@ -2,7 +2,7 @@ import tkinter as tk
 import customtkinter as ctk
 from models import DoUong
 def hien_thi_menu(man_hinh_nen:tk.Frame):
-    man_hinh_menu =tk.Frame(man_hinh_nen,bg = "#FF9900")
+    man_hinh_menu =tk.Frame(man_hinh_nen,bg="#FFFFFF")
     man_hinh_menu.rowconfigure(0,weight=1,uniform="hang")
     man_hinh_menu.rowconfigure(1,weight=8,uniform="hang")
     man_hinh_menu.rowconfigure(2,weight=1,uniform="hang")
@@ -15,7 +15,7 @@ def hien_thi_menu(man_hinh_nen:tk.Frame):
 
     #TODO: menu
     danh_muc_san_pham = [
-        DoUong("Hồng trà sữa","L",25000), 
+        DoUong("Nước lọc","L",25000), 
         DoUong("Hồng trà sữa","Xl",35000), 
         DoUong("Hồng trà sữa","M",15000),
         DoUong("Trà sữa nhài","L",25000), 
@@ -56,20 +56,68 @@ def hien_thi_menu(man_hinh_nen:tk.Frame):
                 nut_do_uong.grid(row=index//5,column=index%5,sticky="nsew",padx=(5,10),pady=10)
         
 
-    #TODO: thông tin bổ sung
-    thong_tin_bo_sung_frame = tk.Frame(man_hinh_menu,bg="#00EE00")
-    thong_tin_bo_sung_frame.grid(row=2,column=0,sticky="nsew")
-    
-    thong_tin_bo_sung_frame.columnconfigure(0,weight=10,uniform="cot")
-    thong_tin_bo_sung_frame.columnconfigure(1,weight=6,uniform="cot")
-    thong_tin_bo_sung_frame.columnconfigure(2,weight=2,uniform="cot")
-    thong_tin_bo_sung_frame.columnconfigure(3,weight=2,uniform="cot")
-    thong_tin_bo_sung_frame.rowconfigure(0,weight=1,uniform="hang")
+    #TODO: chân trang
+    chan_trang_frame = tk.Frame(man_hinh_menu,bg="#FFFFFF")
+    chan_trang_frame.grid(row=2,column=0,sticky="nsew")
 
-    trang_truoc=ctk.CTkButton(thong_tin_bo_sung_frame,corner_radius=10,text="<",fg_color="#888888",text_color="#000000")
-    trang_truoc.grid(row=0,column=2,sticky="nsew")
-    trang_sau = ctk.CTkButton(thong_tin_bo_sung_frame,corner_radius=10,text=">",fg_color="#888888",text_color="#000000")
-    trang_sau.grid(row=0,column=3,sticky="nsew")
+    chan_trang_frame.columnconfigure(0,weight=7,uniform="cot")
+    chan_trang_frame.columnconfigure(1,weight=3,uniform="cot")
+    chan_trang_frame.rowconfigure(0,weight=1,uniform="hang")
+
+    #thông tin thêm 
+    thong_tin_them_frame = tk.Frame(chan_trang_frame,bg="#FFFFFF")
+    thong_tin_them_frame.columnconfigure(0,weight=4,uniform="cot")
+    thong_tin_them_frame.columnconfigure(1,weight=8,uniform="cot")
+    thong_tin_them_frame.rowconfigure(0,weight=1,uniform="hang")
+    so_dien_thoai_label = tk.Label(thong_tin_them_frame,
+    text="☎ hotline: 0354253505",
+    font=("arial",12,"bold"),
+    bg="#FFFFFF"
+    )
+    so_dien_thoai_label.grid(column=0,row=0,sticky="w",padx =(15,0))
+
+    phien_ban_label = tk.Label(thong_tin_them_frame,
+        text="Phiên bản: 0.0.0.2",
+        font=("arial",12,"bold"),
+        bg="#FFFFFF"
+        )
+    phien_ban_label.grid(column=1,row=0,sticky="w")
+
+    thong_tin_them_frame.grid(row=0,column=0,sticky="nsew")
+
+
+    #đổi trang
+    doi_trang_frame = tk.Frame(chan_trang_frame,bg="#FFFFFF")
+    doi_trang_frame.columnconfigure(0,weight = 6 ,uniform="cot")
+    doi_trang_frame.columnconfigure(1,weight = 2 ,uniform="cot")
+    doi_trang_frame.columnconfigure(2,weight = 2 ,uniform="cot")
+    doi_trang_frame.rowconfigure(0,weight = 1 ,uniform="hang")
+    doi_trang_frame.grid(row=0,column=1,sticky="nsew")
+
+
+
+    so_trang = tk.Label(doi_trang_frame,text="1/3",font=("arial",12,"bold"),bg="#FFFFFF")
+    so_trang.grid(row=0,column=0,sticky="e")
+    trang_truoc=ctk.CTkButton(
+        doi_trang_frame,
+        corner_radius=1000,text="<",
+        fg_color="#888888",
+        text_color="#000000",
+        width = 30,
+        height = 30
+        )
+    trang_truoc.grid(row=0,column=1,sticky="e")
+    trang_sau = ctk.CTkButton(
+        doi_trang_frame,
+        corner_radius=1000,
+        text=">",
+        fg_color="#888888",
+        text_color="#000000",
+        width = 30,
+        height= 30
+        )
+    trang_sau.grid(row=0,column=2,sticky="w")
+
 
     
     return man_hinh_menu

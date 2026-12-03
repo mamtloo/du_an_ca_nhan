@@ -1,5 +1,6 @@
 import tkinter as tk
-def chinh_sua_man_hinh_chinh(man_hinh_chinh:tk.Tk):
+import customtkinter as ctk
+def chinh_sua_man_hinh_chinh(man_hinh_chinh:ctk.CTkFrame):
     man_hinh_chinh.title("Quán Trà Sữa Của Vũ")
     chieu_rong_man_hinh = man_hinh_chinh.winfo_screenwidth()
     chieu_cao_man_hinh = man_hinh_chinh.winfo_screenheight()

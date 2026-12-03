@@ -10,3 +10,13 @@
 #chia màn hình thanh toán thành 4 màu
 #chia khoảng ở giữa màn hình thanh toán thành 5 phần
 #nghiên cứu label
+#TODO
+# button ...
+#giá tiền 
+#tên sản phẩm 
+#viền 
+#3 button
+#tổng tiền
+#tạm tính 
+#thanh toán button
+#button phân loại đồ uống
