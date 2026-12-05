@@ -9,7 +9,6 @@ chinh_sua_man_hinh_chinh(man_hinh_chinh)
 
 #TODO: call màn hình nền 
 hien_thi_nen(man_hinh_chinh)
-#TODO: Hiển thị menu
 
 
 man_hinh_chinh.mainloop()
