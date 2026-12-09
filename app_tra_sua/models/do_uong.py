@@ -1,6 +1,5 @@
 class DoUong():
-    def __init__(self,ten,size,gia):
+    def __init__(self,id,ten):
+        self.id = id
         self.ten = ten
-        self.size = size
-        self.gia = gia
 
