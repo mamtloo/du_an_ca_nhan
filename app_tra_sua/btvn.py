@@ -27,3 +27,9 @@
 #tạo giao diện mới
 #tạo nút xóa
 #tách hàm
+
+#TODO:
+#làm phân loại lấy từ db
+#tạo hàm lấy phân loại đồ uống
+#tạo hàm xử lý chung để lấy data
+#tạo ấn ... hiển thị popup

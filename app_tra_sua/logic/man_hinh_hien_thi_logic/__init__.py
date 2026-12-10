@@ -1,2 +1,3 @@
 from .hien_thi_do_uong_logic import hien_thi_do_uong_logic
-from .hien_thi_trang_do_uong import hien_thi_trang_do_uong
+from .hien_thi_trang_do_uong import hien_thi_trang_do_uong,hien_thi_trang_do_uong_ban_dau
+from .danh_so_trang_logic import tang_giam_trang

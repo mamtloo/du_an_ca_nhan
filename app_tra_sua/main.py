@@ -10,6 +10,6 @@ chinh_sua_man_hinh_chinh(man_hinh_chinh)
 hien_thi_nen(man_hinh_chinh)
 
 #TODO: call màn hình option
-hien_thi_man_hinh_tuy_chon(man_hinh_chinh)
+# hien_thi_man_hinh_tuy_chon(man_hinh_chinh)
 
 man_hinh_chinh.mainloop()

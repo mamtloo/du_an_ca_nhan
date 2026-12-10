@@ -1,2 +1,3 @@
 from .ket_noi import ket_noi
-from .man_hinh_hien_thi_logic import hien_thi_do_uong_logic,hien_thi_trang_do_uong
+from .man_hinh_hien_thi_logic import hien_thi_do_uong_logic,hien_thi_trang_do_uong,tang_giam_trang,hien_thi_trang_do_uong_ban_dau
+from .xu_ly_chung import xoa_trang_menu

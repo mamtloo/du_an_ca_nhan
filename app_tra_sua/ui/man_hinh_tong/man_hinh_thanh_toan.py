@@ -3,8 +3,6 @@ import customtkinter as ctk
 def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
     man_hinh_thanh_toan = ctk.CTkFrame(
         man_hinh_nen ,
-        border_width=8 ,
-        border_color=("#3016C4"),
         corner_radius=12,
         bg_color="#FFFFFF"
         )
@@ -17,7 +15,7 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
 
     #TODO: tìm kiếm sản phẩm
     tim_kiem_san_pham_da_chon_frame = tk.Frame(man_hinh_thanh_toan,bg="#FFFFFF")
-    tim_kiem_san_pham_da_chon_frame.grid(row=0,column=0,sticky="nsew",padx = 8,pady = (8,0))
+    tim_kiem_san_pham_da_chon_frame.grid(row=0,column=0,sticky="nsew")
     tim_kiem_san_pham_da_chon_frame.rowconfigure(0,weight=1,uniform="hang")
     tim_kiem_san_pham_da_chon_frame.columnconfigure(0,weight=1,uniform="cot")
 
@@ -25,20 +23,21 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
     tim_kiem_san_pham_da_chon_frame,
     placeholder_text="Tìm đồ uống đã chọn",
     corner_radius=50,
-    border_color="#5209B9",
-    width = 200,
-    height = 30,
+    border_color="#C9B296",
+    border_width=2,
+    width = 500,
+    height = 35,
     font=("arial",15,"bold"),
-    text_color="#000000",
-    placeholder_text_color="#000000",
-    fg_color = "#FFFFFF",
+    text_color="#2E1F15",
+    placeholder_text_color="#2E1F15",
+    fg_color = "#F5EBDC",
     bg_color= "#FFFFFF"
     )
     khung_tim_kiem.grid(row=0,column=0,sticky="ew",padx=(5,100))
 
     #TODO: sản phẩm đã chọn
     san_pham_da_chon_frame = tk.Frame(man_hinh_thanh_toan,bg="#FFFFFF")
-    san_pham_da_chon_frame.grid(row =1 ,column=0,sticky="nsew",padx=8)
+    san_pham_da_chon_frame.grid(row =1 ,column=0,sticky="nsew")
     
 
     #chia thành 5 hàng,4 cột
@@ -66,9 +65,9 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
         width = 220,
         height =30,
         font=("arial",15,"bold"),
-        text_color="#000000",
-        placeholder_text_color="#000000",
-        border_color="#5209B9",
+        text_color="#2E1F15",
+        placeholder_text_color="#2E1F15",
+        border_color="#8A4318",
         fg_color = "#FFFFFF",
         bg_color= "#FFFFFF"
         )
@@ -82,7 +81,7 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
         bg_color= "#FFFFFF",
         corner_radius=8,
         font=("arial",10,"bold"),
-        text_color="#000000",
+        text_color="#2E1F15",
         )
     tang_san_pham_button.place(relx=0.95,rely=0.5,anchor="e")
 
@@ -95,7 +94,7 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
         bg_color= "#FFFFFF",
         corner_radius=8,
         font=("arial",10,"bold"),
-        text_color="#000000"
+        text_color="#2E1F15"
         )
     giam_san_pham_button.place(relx=0.05,rely=0.5,anchor="w")
 
@@ -109,7 +108,7 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
         )
     gia_san_pham_da_chon_label.grid(row=0,column=2,sticky="nsew")
 
-    #nút  option
+    #nút option
     option_button = ctk.CTkButton(
         san_pham_da_chon_frame,
         text ="●●●",
@@ -117,8 +116,8 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
         width=30,
         height=30,
         font=("arial",8,"bold"),
-        fg_color="#DDDDDD",
-        text_color="#000000",
+        fg_color="#E8D8C3",
+        text_color="#2E1F15",
         )
     option_button.grid(row = 0,column =3)
 
@@ -130,8 +129,8 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
         width=30,
         height=30,
         font=("arial",10,"bold"),
-        fg_color="#DDDDDD",
-        text_color="#EE0707",
+        fg_color="#E8D8C3",
+        text_color="#2E1F15",
         )
     xoa_san_pham_button.grid(row=0,column =4)
     #tên sản phẩm 
@@ -141,16 +140,15 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
         font=("arial",15,"bold"),
         wraplength=120
         )
-    # ten_san_pham_da_chon_label._text_label.configure(wraplength=100)
     
-    ten_san_pham_da_chon_label.grid(row=0,column=0,sticky="w")
+    ten_san_pham_da_chon_label.grid(row=0,column=0,sticky="w",padx=(5,0))
     
     #TODO: tính tiền
     tinh_tien_frame = tk.Frame(man_hinh_thanh_toan,bg="#FFFFFF")
     tinh_tien_frame.rowconfigure(0,weight=1,uniform="hang")
     tinh_tien_frame.columnconfigure(0,weight=4,uniform="cot")
     tinh_tien_frame.columnconfigure(1,weight=6,uniform="cot")
-    tinh_tien_frame.grid(row=2,column=0,sticky="nsew",padx=8)
+    tinh_tien_frame.grid(row=2,column=0,sticky="nsew")
     #tổng tiền
 
     #chức năng phụ
@@ -159,36 +157,36 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
     for cot in range(3):
         chuc_nang_bo_sung_frame.columnconfigure(cot,weight=1,uniform="cot")
     chuc_nang_bo_sung_frame.grid(row=0,column=0,sticky="nsew")
-    #hình thức mua
-    hinh_thuc_mua_button = ctk.CTkButton(
+    #gio_hang
+    gio_hang_button = ctk.CTkButton(
         chuc_nang_bo_sung_frame,
         text ="🛒",
         fg_color = "#FFFFFF",
         bg_color= "#FFFFFF",
-        corner_radius=11,
+        corner_radius=15,
         font=("arial",18,"bold"),
-        text_color="#000000",
+        text_color="#2E1F15",
         width =45,
         height =45,
-        border_color="#5209B9",
+        border_color="#C9B296",
         border_width=2
         )
-    hinh_thuc_mua_button.grid(row = 0,column=0,padx=3)
+    gio_hang_button.grid(row = 0,column=0,padx=5)
     #ghi chú
     ghi_chu_button = ctk.CTkButton(
         chuc_nang_bo_sung_frame,
         text ="📖",
         fg_color = "#FFFFFF",
         bg_color= "#FFFFFF",
-        corner_radius=11,
+        corner_radius=15,
         font=("arial",18,"bold"),
-        text_color="#000000",
+        text_color="#2E1F15",
         width =45,
         height =45,
-        border_color="#5209B9",
+        border_color="#C9B296",
         border_width=2
         )
-    ghi_chu_button.grid(row = 0,column=1,padx=3)
+    ghi_chu_button.grid(row = 0,column=1,padx=5)
 
     #giảm giá
     giam_gia_button = ctk.CTkButton(
@@ -196,15 +194,15 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
         text ="🔖",
         fg_color = "#FFFFFF",
         bg_color= "#FFFFFF",
-        corner_radius=11,
+        corner_radius=15,
         font=("arial",18,"bold"),
-        text_color="#000000",
+        text_color="#2E1F15",
         width = 45,
         height = 45,
-        border_color="#5209B9",
+        border_color="#C9B296",
         border_width= 2
         )
-    giam_gia_button.grid(row = 0,column = 2,padx = 3)
+    giam_gia_button.grid(row = 0,column = 2,padx = 5)
 
     #khung tổng tiền(1 hàng 4 cột)
     tong_tien_frame = tk.Frame(tinh_tien_frame,bg="#FFFFFF")
@@ -226,10 +224,10 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
     #label tổng số cốc 
     tong_so_coc_label = ctk.CTkLabel(
         tong_tien_frame,
-        width = 20,
-        height =20,
-        corner_radius=10,
-        border_color="#5209B9",
+        width = 25,
+        height =25,
+        corner_radius=12,
+        border_color="#C9B296",
         border_width=2,
         text ="1",
         font=("arial",13,"bold")
@@ -240,16 +238,17 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
     tong_so_tien_label = ctk.CTkLabel(
         tong_tien_frame,
         text ="35.000",
-        font=("arial",15,"bold")
+        font=("arial",20,"bold")
         )
     tong_so_tien_label.grid(row = 0,column=3,sticky="nsew")
 
     #TODO: thanh_toan(1 hàng ,2 cột)
     thanh_toan_frame = tk.Frame(man_hinh_thanh_toan,bg="#FFFFFF")
-    thanh_toan_frame.grid(row=3,column=0,sticky="nsew",padx=8,pady=(0,8))
     thanh_toan_frame.rowconfigure(0,weight=1,uniform="hang")
     thanh_toan_frame.columnconfigure(0,weight=4,uniform="cot")
     thanh_toan_frame.columnconfigure(1,weight=7,uniform="cot")
+    thanh_toan_frame.grid(row=3,column=0,sticky="nsew",pady=(0,15))
+    
 
     #Tạm tính:
     tam_tinh_button =ctk.CTkButton(
@@ -257,24 +256,22 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
         fg_color="#FFFFFF",
         text="🧾 Tạm tính",
         font=("arial",13,"bold"),
-        border_color="#5209B9",
-        border_width=4,
-        text_color="#0000FF",
+        border_color="#8A4318",
+        border_width=2,
+        text_color="#8A4318",
         corner_radius=100
         )
-    tam_tinh_button.grid(row =0 ,column =0,sticky="nsew",padx=5)
+    tam_tinh_button.grid(row =0 ,column =0,sticky="nsew",padx=5,pady=(0,15))
 
     #Thanh toán:
     thanh_toan_button =ctk.CTkButton(
         thanh_toan_frame,
         text="Thanh toán",
         font=("arial",13,"bold"),
-        border_color="#0000FF",
-        border_width=4,
         text_color="#FFFFFF",
-        fg_color="#0000FF",
+        fg_color="#8A4318",
         corner_radius=100
     )
-    thanh_toan_button.grid(row =0 ,column =1,sticky="nsew",padx=5)
+    thanh_toan_button.grid(row =0 ,column =1,sticky="nsew",padx=5,pady=(0,15))
 
     return man_hinh_thanh_toan

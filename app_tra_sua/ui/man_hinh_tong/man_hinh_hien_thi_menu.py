@@ -1,7 +1,7 @@
 import tkinter as tk
 import customtkinter as ctk
 from models import DoUong
-from logic import hien_thi_do_uong_logic,hien_thi_trang_do_uong
+from logic import hien_thi_do_uong_logic,hien_thi_trang_do_uong,hien_thi_trang_do_uong_ban_dau
 def phan_loai(cha,ten,row,column):
     button = ctk.CTkButton(
         cha,
@@ -9,17 +9,18 @@ def phan_loai(cha,ten,row,column):
         height=35,
         text=ten,
         font=("arial",12,"bold"),
-        fg_color="#DDDDDD",
-        text_color="#000000",
-        corner_radius=20
+        fg_color="#FFFFFF",
+        text_color="#2E1F15",
+        corner_radius=20,
+        border_color="#C9B296",
+        border_width=2
         )
     button.grid(row =row ,column=column,padx =(15,0))
+
 def hien_thi_menu(man_hinh_nen:ctk.CTkFrame):
     man_hinh_menu =ctk.CTkFrame(
         man_hinh_nen,
-        bg_color="#FFFFFF",
-        border_width=8,
-        border_color=("#3016C4"),
+        bg_color="#FBF6EF",
         corner_radius=12
         )
     man_hinh_menu.rowconfigure(0,weight=1,uniform="hang",)
@@ -29,8 +30,8 @@ def hien_thi_menu(man_hinh_nen:ctk.CTkFrame):
     man_hinh_menu.grid(row=0,column=0,sticky="nsew")
 
     #TODO: phân loại (7 cột , 1 hàng)
-    phan_loai_frame = tk.Frame(man_hinh_menu,bg="#FFFFFF")
-    phan_loai_frame.grid(row=0,column=0,sticky="nsew",padx=8,pady=(8,0))
+    phan_loai_frame = tk.Frame(man_hinh_menu,bg="#F5EBDC")
+    phan_loai_frame.grid(row=0,column=0,sticky="nsew")
 
     phan_loai_frame.rowconfigure(0,weight=1,uniform="hang")
     phan_loai_frame.columnconfigure(0,weight=4,uniform="cot")
@@ -65,53 +66,52 @@ def hien_thi_menu(man_hinh_nen:ctk.CTkFrame):
         width = 35,
         height =35,
         corner_radius=15,
-        border_color="#5209B9",
+        border_color="#C9B296",
         border_width=2,
         text ="🔍",
         font=("arial",18,"bold"),
         fg_color="#FFFFFF",
-        text_color="#000000"
+        text_color="#2E1F15"
         )
     tim_kiem_button.grid(row=0,column=6)
     #TODO: menu
     danh_muc_san_pham = hien_thi_do_uong_logic()
+    so_trang_toi_da = len(danh_muc_san_pham)//15+1
         
-    menu_frame = tk.Frame(man_hinh_menu,bg="#FFFFFF")
+    menu_frame = tk.Frame(man_hinh_menu,bg="#F5EBDC")
     for hang in range(3):
         menu_frame.rowconfigure(hang,weight=1,uniform="hang")
 
     for cot in range(5):
         menu_frame.columnconfigure(cot,weight=1,uniform="cot") 
 
-    menu_frame.grid(row=1,column=0,sticky="nsew",padx=8)
+    menu_frame.grid(row=1,column=0,sticky="nsew")
 
-    trang =1
-    hien_thi_trang_do_uong(danh_muc_san_pham,menu_frame,trang=trang)
+    hien_thi_trang_do_uong_ban_dau(danh_muc_san_pham,menu_frame,trang=1)
 
     #TODO: chân trang
-    chan_trang_frame = tk.Frame(man_hinh_menu,bg="#FFFFFF")
-    chan_trang_frame.grid(row=2,column=0,sticky="nsew",padx = 8 ,pady=(0,10))
-
+    chan_trang_frame = tk.Frame(man_hinh_menu,bg="#F5EBDC")
     chan_trang_frame.columnconfigure(0,weight=7,uniform="cot")
     chan_trang_frame.columnconfigure(1,weight=3,uniform="cot")
     chan_trang_frame.rowconfigure(0,weight=1,uniform="hang")
+    chan_trang_frame.grid(row=2,column=0,sticky="nsew",pady =(0,15))
 
     #thông tin thêm 
-    thong_tin_them_frame = tk.Frame(chan_trang_frame,bg="#FFFFFF")
+    thong_tin_them_frame = tk.Frame(chan_trang_frame,bg="#F5EBDC")
     thong_tin_them_frame.columnconfigure(0,weight=5,uniform="cot")
     thong_tin_them_frame.columnconfigure(1,weight=7,uniform="cot")
     thong_tin_them_frame.rowconfigure(0,weight=1,uniform="hang")
     so_dien_thoai_label = tk.Label(thong_tin_them_frame,
     text="☎ hotline: 0354253505",
-    font=("arial",15,"bold"),
-    bg="#FFFFFF"
+    font=("arial",20,"bold"),
+    bg="#F5EBDC"
     )
     so_dien_thoai_label.grid(column=0,row=0,sticky="w",padx =(15,0))
 
     phien_ban_label = tk.Label(thong_tin_them_frame,
         text="Phiên bản: 0.0.3.6",
-        font=("arial",15,"bold"),
-        bg="#FFFFFF"
+        font=("arial",20,"bold"),
+        bg="#F5EBDC"
         )
     phien_ban_label.grid(column=1,row=0,sticky="w")
 
@@ -119,39 +119,57 @@ def hien_thi_menu(man_hinh_nen:ctk.CTkFrame):
 
 
     #đổi trang
-    doi_trang_frame = tk.Frame(chan_trang_frame,bg="#FFFFFF")
+    doi_trang_frame = tk.Frame(chan_trang_frame,bg="#F5EBDC")
     doi_trang_frame.columnconfigure(0,weight = 6 ,uniform="cot")
     doi_trang_frame.columnconfigure(1,weight = 2 ,uniform="cot")
     doi_trang_frame.columnconfigure(2,weight = 2 ,uniform="cot")
     doi_trang_frame.rowconfigure(0,weight = 1 ,uniform="hang")
     doi_trang_frame.grid(row=0,column=1,sticky="nsew")
 
-
-
-    so_trang_label = tk.Label(doi_trang_frame,text="1/3",font=("arial",15,"bold"),bg="#FFFFFF")
+    trang = tk.StringVar(value=1)
+    so_trang_label = tk.Label(doi_trang_frame,text=f"{trang.get()}/{so_trang_toi_da}",font=("arial",15,"bold"),bg="#F5EBDC")
     so_trang_label.grid(row=0,column=0,sticky="e")
+
     trang_truoc_button=ctk.CTkButton(
         doi_trang_frame,
         corner_radius=20,text="◀",
-        fg_color="#888888",
+        fg_color="#FFFFFF",
         text_color="#000000",
-        width = 40,
-        height =40,
-        font=("arial",15)
+        width = 56,
+        height =44,
+        font=("arial",16),
+        border_color="#C9B296",
+        border_width=2,
+        command= lambda : hien_thi_trang_do_uong(
+            danh_muc_san_pham=danh_muc_san_pham,
+            menu_frame=menu_frame,
+            trang=trang,
+            so_trang_label=so_trang_label,
+            buoc=-1,
+            so_trang_toi_da=so_trang_toi_da
         )
-    trang_truoc_button.grid(row=0,column=1,sticky="e",pady=(0,15))
+        )
+    trang_truoc_button.grid(row=0,column=1,sticky="e",pady=(0,15),padx=(0,3))
     trang_sau_button = ctk.CTkButton(
         doi_trang_frame,
         corner_radius=20,
         text="▶",
-        fg_color="#888888",
+        fg_color="#FFFFFF",
         text_color="#000000",
-        width = 40,
-        height= 40,
-        font=("arial",15)
+        width = 56,
+        height= 44,
+        font=("arial",16),
+        border_color="#C9B296",
+        border_width=2,
+        command= lambda: hien_thi_trang_do_uong(
+            danh_muc_san_pham=danh_muc_san_pham,
+            menu_frame=menu_frame,
+            trang=trang,
+            so_trang_label=so_trang_label,
+            buoc=1,
+            so_trang_toi_da=so_trang_toi_da
         )
-    trang_sau_button.grid(row=0,column=2,sticky="w",pady=(0,15))
+        )
+    trang_sau_button.grid(row=0,column=2,sticky="w",pady=(0,15),padx=(3,0))
 
-
-    
     return man_hinh_menu
