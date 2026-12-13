@@ -33,3 +33,11 @@
 #tạo hàm lấy phân loại đồ uống
 #tạo hàm xử lý chung để lấy data
 #tạo ấn ... hiển thị popup
+
+#TODO:
+#làm hiệu ứng sáng cho phân loại
+#làm nút cộng trừ
+#hoàn thiện màn hình tùy chọn
+#hoàn thiện giá
+#hoàn thiện tính tiền
+#làm giảm giá

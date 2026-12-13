@@ -8,7 +8,7 @@ def hien_thi_nen(man_hinh_chinh:ctk.CTkFrame):
     man_hinh_nen.rowconfigure(0,weight=1,uniform="hang")
     man_hinh_nen.columnconfigure(0,weight=7,uniform="cot")
     man_hinh_nen.columnconfigure(1,weight=3,uniform="cot")
-    hien_thi_menu(man_hinh_nen)
-    hien_thi_thanh_toan(man_hinh_nen)
+    them_do_uong = hien_thi_thanh_toan(man_hinh_nen)
+    hien_thi_menu(man_hinh_nen, them_do_uong)
 
     return man_hinh_nen

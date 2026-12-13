@@ -1,27 +1,30 @@
 import tkinter as tk
 import customtkinter as ctk
-from models import DoUong
-from logic import hien_thi_do_uong_logic,hien_thi_trang_do_uong,hien_thi_trang_do_uong_ban_dau
-def phan_loai(cha,ten,row,column):
+from models import DoUong,LoaiDoUong
+from logic import hien_thi_trang_do_uong,hien_thi_trang_do_uong_ban_dau,lay_data,lay_do_uong_da_phan_loai
+def phan_loai(cha,loai,row,column,padx_trai,padx_phai,menu_frame):
+    danh_muc_san_pham = lay_do_uong_da_phan_loai(loai.id)
     button = ctk.CTkButton(
         cha,
         width=130,
         height=35,
-        text=ten,
+        text=loai.ten,
         font=("arial",12,"bold"),
         fg_color="#FFFFFF",
         text_color="#2E1F15",
         corner_radius=20,
         border_color="#C9B296",
-        border_width=2
+        border_width=2,
+        command= lambda :hien_thi_trang_do_uong_ban_dau(danh_muc_san_pham, menu_frame)
         )
-    button.grid(row =row ,column=column,padx =(15,0))
+    button.grid(row =row ,column=column,padx=(padx_trai,padx_phai))
 
-def hien_thi_menu(man_hinh_nen:ctk.CTkFrame):
+
+def hien_thi_menu(man_hinh_nen:ctk.CTkFrame, them_do_uong):
+    danh_muc_san_pham = lay_do_uong_da_phan_loai(1)
     man_hinh_menu =ctk.CTkFrame(
         man_hinh_nen,
         bg_color="#FBF6EF",
-        corner_radius=12
         )
     man_hinh_menu.rowconfigure(0,weight=1,uniform="hang",)
     man_hinh_menu.rowconfigure(1,weight=8,uniform="hang")
@@ -29,7 +32,17 @@ def hien_thi_menu(man_hinh_nen:ctk.CTkFrame):
     man_hinh_menu.columnconfigure(0,weight=1,uniform="cot")
     man_hinh_menu.grid(row=0,column=0,sticky="nsew")
 
-    #TODO: phân loại (7 cột , 1 hàng)
+
+    menu_frame = tk.Frame(man_hinh_menu,bg="#F5EBDC")
+    for hang in range(3):
+        menu_frame.rowconfigure(hang,weight=1,uniform="hang")
+
+    for cot in range(5):
+        menu_frame.columnconfigure(cot,weight=1,uniform="cot") 
+
+    menu_frame.grid(row=1,column=0,sticky="nsew")
+
+    #TODO: phân loại (8 cột , 1 hàng)
     phan_loai_frame = tk.Frame(man_hinh_menu,bg="#F5EBDC")
     phan_loai_frame.grid(row=0,column=0,sticky="nsew")
 
@@ -40,26 +53,20 @@ def hien_thi_menu(man_hinh_nen:ctk.CTkFrame):
     phan_loai_frame.columnconfigure(3,weight=4,uniform="cot")
     phan_loai_frame.columnconfigure(4,weight=4,uniform="cot")
     phan_loai_frame.columnconfigure(5,weight=4,uniform="cot")
-    phan_loai_frame.columnconfigure(6,weight=2,uniform="cot")
+    phan_loai_frame.columnconfigure(6,weight=4,uniform="cot")
+    phan_loai_frame.columnconfigure(7,weight=2,uniform="cot")
 
-    #phân loại: trà sữa 
-    phan_loai(phan_loai_frame,"Trà sữa",0,0)
-    
-    #phân loại: trà sữa kem
-    phan_loai(phan_loai_frame,"Trà sữa kem ",0,1)
+    data_loai_do_uong = lay_data("select * from loai_do_uong")
+    loai_do_uongs=[LoaiDoUong(loai["ID"],loai["ten"]) for loai in data_loai_do_uong] #1 lần lặp 1 dòng trong db
+    for loai_do_uong in loai_do_uongs:
+        padx_trai = 0
+        padx_phai = 0
+        if loai_do_uong.id ==1:
+            padx_trai = 15
+        else:
+            padx_trai = 10
 
-    #phân loại:trà trái cây
-    phan_loai(phan_loai_frame,"Trà trái cây ",0,2)
-
-    #phân loại:
-    phan_loai(phan_loai_frame,"Latte ",0,3)
-
-    #phân loại:
-    phan_loai(phan_loai_frame,"Sữa chua ",0,4)
-    
-    #phân loại:
-    phan_loai(phan_loai_frame,"Topping",0,5)
-
+        phan_loai(phan_loai_frame,loai_do_uong,0,loai_do_uong.id-1,padx_trai,padx_phai, menu_frame)
     #tìm kiếm sản phẩm
     tim_kiem_button =ctk.CTkButton(
         phan_loai_frame,
@@ -73,21 +80,13 @@ def hien_thi_menu(man_hinh_nen:ctk.CTkFrame):
         fg_color="#FFFFFF",
         text_color="#2E1F15"
         )
-    tim_kiem_button.grid(row=0,column=6)
+    tim_kiem_button.grid(row=0,column=7)
     #TODO: menu
-    danh_muc_san_pham = hien_thi_do_uong_logic()
     so_trang_toi_da = len(danh_muc_san_pham)//15+1
         
-    menu_frame = tk.Frame(man_hinh_menu,bg="#F5EBDC")
-    for hang in range(3):
-        menu_frame.rowconfigure(hang,weight=1,uniform="hang")
 
-    for cot in range(5):
-        menu_frame.columnconfigure(cot,weight=1,uniform="cot") 
 
-    menu_frame.grid(row=1,column=0,sticky="nsew")
-
-    hien_thi_trang_do_uong_ban_dau(danh_muc_san_pham,menu_frame,trang=1)
+    hien_thi_trang_do_uong_ban_dau(them_do_uong,danh_muc_san_pham,menu_frame,trang=1)
 
     #TODO: chân trang
     chan_trang_frame = tk.Frame(man_hinh_menu,bg="#F5EBDC")
@@ -127,8 +126,8 @@ def hien_thi_menu(man_hinh_nen:ctk.CTkFrame):
     doi_trang_frame.grid(row=0,column=1,sticky="nsew")
 
     trang = tk.StringVar(value=1)
-    so_trang_label = tk.Label(doi_trang_frame,text=f"{trang.get()}/{so_trang_toi_da}",font=("arial",15,"bold"),bg="#F5EBDC")
-    so_trang_label.grid(row=0,column=0,sticky="e")
+    so_trang_label = tk.Label(doi_trang_frame,text=f"{trang.get()}/{so_trang_toi_da}",font=("arial",20,"bold"),bg="#F5EBDC")
+    so_trang_label.grid(row=0,column=0,sticky="e",pady=(0,15),padx=(0,5))
 
     trang_truoc_button=ctk.CTkButton(
         doi_trang_frame,
@@ -141,6 +140,7 @@ def hien_thi_menu(man_hinh_nen:ctk.CTkFrame):
         border_color="#C9B296",
         border_width=2,
         command= lambda : hien_thi_trang_do_uong(
+            them_do_uong=them_do_uong,
             danh_muc_san_pham=danh_muc_san_pham,
             menu_frame=menu_frame,
             trang=trang,
@@ -162,6 +162,7 @@ def hien_thi_menu(man_hinh_nen:ctk.CTkFrame):
         border_color="#C9B296",
         border_width=2,
         command= lambda: hien_thi_trang_do_uong(
+            them_do_uong=them_do_uong,
             danh_muc_san_pham=danh_muc_san_pham,
             menu_frame=menu_frame,
             trang=trang,
