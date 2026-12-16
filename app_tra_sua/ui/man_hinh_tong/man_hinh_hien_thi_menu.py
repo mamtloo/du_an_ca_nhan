@@ -184,6 +184,13 @@ import tkinter as tk
 import customtkinter as ctk
 from models import DoUong,LoaiDoUong
 from logic import hien_thi_trang_do_uong,hien_thi_trang_do_uong_ban_dau,lay_data,lay_do_uong_da_phan_loai
+import unicodedata
+def chuan_hoa_tim_kiem(chuoi):
+    #bỏ dấu + chữ thường để gõ "tra dao" vẫn tìm ra "Trà đào"
+    chuoi = str(chuoi).lower().replace("đ","d")
+    chuoi = unicodedata.normalize("NFD",chuoi)
+    return "".join(ky_tu for ky_tu in chuoi if unicodedata.category(ky_tu) != "Mn").strip()
+
 def sang_nut_phan_loai(nut_duoc_chon,cac_nut_phan_loai):
     for nut in cac_nut_phan_loai:
         if nut is nut_duoc_chon:
@@ -284,6 +291,65 @@ def hien_thi_menu(man_hinh_nen:ctk.CTkFrame, them_do_uong):
         text_color="#2E1F15"
         )
     tim_kiem_button.grid(row=0,column=7)
+
+    #bấm 🔍 mở ô tìm kiếm: gõ đến đâu menu hiện các đồ uống khớp (tìm trong tất cả loại, gõ không dấu vẫn ra)
+    cua_so_tim_kiem = {"cua_so":None}
+    def mo_tim_kiem():
+        cu = cua_so_tim_kiem["cua_so"]
+        if cu is not None and cu.winfo_exists():
+            cu.lift()
+            cu.focus_force()
+            return
+        danh_muc_truoc = danh_muc_san_pham #loại đang xem trước khi tìm, để trả lại khi đóng ô tìm kiếm
+        nut_truoc = next((n for n in cac_nut_phan_loai if str(n.cget("fg_color")).upper() == "#8A4318"),None)
+        tat_ca_do_uong = []
+        for loai in loai_do_uongs:
+            tat_ca_do_uong.extend(lay_do_uong_da_phan_loai(loai.id))
+        ket_qua_hien_tai = {"ds":None}
+
+        cua_so = ctk.CTkToplevel(tim_kiem_button.winfo_toplevel())
+        cua_so_tim_kiem["cua_so"] = cua_so
+        cua_so.title("Tìm đồ uống")
+        x = max(0,tim_kiem_button.winfo_rootx() + tim_kiem_button.winfo_width() - 320)
+        y = tim_kiem_button.winfo_rooty() + tim_kiem_button.winfo_height() + 6
+        cua_so.geometry(f"320x64+{x}+{y}")
+        cua_so.resizable(False,False)
+        cua_so.transient(tim_kiem_button.winfo_toplevel())
+
+        tu_khoa = tk.StringVar()
+        o_tim_kiem = ctk.CTkEntry(cua_so,textvariable=tu_khoa,placeholder_text="Tìm đồ uống...",height=36,corner_radius=15,
+                                  border_color="#C9B296",border_width=2,fg_color="#FFFFFF",text_color="#2E1F15",font=("arial",13))
+        o_tim_kiem.pack(fill="x",padx=14,pady=14)
+
+        def loc(*_):
+            tu_khoa_chuan = chuan_hoa_tim_kiem(tu_khoa.get())
+            if tu_khoa_chuan:
+                ket_qua = [d for d in tat_ca_do_uong if tu_khoa_chuan in chuan_hoa_tim_kiem(d.ten)]
+                sang_nut_phan_loai(None,cac_nut_phan_loai) #đang tìm thì không loại nào được sáng
+            else:
+                ket_qua = danh_muc_truoc
+                if nut_truoc is not None:
+                    sang_nut_phan_loai(nut_truoc,cac_nut_phan_loai)
+            ket_qua_hien_tai["ds"] = ket_qua
+            hien_thi_trang_do_uong_ban_dau(them_do_uong,ket_qua,menu_frame)
+            doi_loai(ket_qua)
+
+        def dong():
+            #đóng ô tìm kiếm: nếu menu vẫn đang hiện kết quả tìm thì trả về loại đang xem trước đó
+            if ket_qua_hien_tai["ds"] is not None and danh_muc_san_pham is ket_qua_hien_tai["ds"] and tu_khoa.get().strip():
+                hien_thi_trang_do_uong_ban_dau(them_do_uong,danh_muc_truoc,menu_frame)
+                doi_loai(danh_muc_truoc)
+                if nut_truoc is not None:
+                    sang_nut_phan_loai(nut_truoc,cac_nut_phan_loai)
+            cua_so_tim_kiem["cua_so"] = None
+            cua_so.destroy()
+
+        tu_khoa.trace_add("write",loc)
+        cua_so.protocol("WM_DELETE_WINDOW",dong)
+        o_tim_kiem.bind("<Escape>",lambda e: dong())
+        cua_so.after(200,o_tim_kiem.focus)
+
+    tim_kiem_button.configure(command=mo_tim_kiem)
     #TODO: menu
     so_trang_toi_da = max(1,(len(danh_muc_san_pham)+14)//15)
         

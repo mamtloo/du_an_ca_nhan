@@ -353,10 +353,22 @@ from ui.man_hinh_tong.thanh_toan import hien_thi_man_hinh_thanh_toan
 from ui.man_hinh_bo_sung.man_hinh_giam_gia import hien_thi_man_hinh_giam_gia,tinh_so_tien_giam
 from ui.man_hinh_bo_sung.man_hinh_ghi_chu import hien_thi_man_hinh_ghi_chu
 from ui.man_hinh_bo_sung.man_hinh_danh_sach_cho import hien_thi_man_hinh_danh_sach_cho
+from ui.man_hinh_bo_sung.man_hinh_thong_ke import hien_thi_man_hinh_thong_ke
 from datetime import datetime
+import unicodedata
+def chuan_hoa_tim_kiem(chuoi):
+    #bỏ dấu + chữ thường để gõ "tra dao" vẫn tìm ra "Trà đào"
+    chuoi = str(chuoi).lower().replace("đ","d")
+    chuoi = unicodedata.normalize("NFD",chuoi)
+    return "".join(ky_tu for ky_tu in chuoi if unicodedata.category(ky_tu) != "Mn").strip()
+
+def dinh_dang_so(so_tien):
+    #thêm dấu chấm ngăn cách 3 chữ số: 45000 -> "45.000" (chỉ để hiển thị)
+    return f"{int(so_tien):,}".replace(",",".")
+
 def thay_doi_gia_tien(do_uong,gia_san_pham_da_chon_label:tk.Label,cap_nhat_tong=None):
     check_so(do_uong["so_luong"])
-    gia_san_pham_da_chon_label.configure(text = do_uong["gia"] *int(do_uong["so_luong"].get()))
+    gia_san_pham_da_chon_label.configure(text = dinh_dang_so(do_uong["gia"] *int(do_uong["so_luong"].get())))
     if cap_nhat_tong:
         cap_nhat_tong()
     
@@ -395,7 +407,13 @@ def mo_tuy_chon_san_pham(do_uong, danh_muc_san_pham, san_pham_da_chon_frame, man
 def frame_san_pham_da_chon(danh_muc_san_pham, san_pham_da_chon_frame, man_hinh_nen, cap_nhat_tong=None):
     for w in san_pham_da_chon_frame.winfo_children():
         w.destroy()
-    for index, do_uong in enumerate(danh_muc_san_pham):
+    #lọc theo từ khóa tìm kiếm (lưu ở thuộc tính tu_khoa của frame); giữ nguyên số thứ tự gốc của món trong đơn
+    tu_khoa = chuan_hoa_tim_kiem(getattr(san_pham_da_chon_frame,"tu_khoa",""))
+    san_pham_hien_thi = [(i,d) for i,d in enumerate(danh_muc_san_pham) if tu_khoa in chuan_hoa_tim_kiem(d["ten"])]
+    if tu_khoa and danh_muc_san_pham and not san_pham_hien_thi:
+        ctk.CTkLabel(san_pham_da_chon_frame,text="Không tìm thấy đồ uống phù hợp",text_color="#7A6A5A",
+                     font=("arial",14)).grid(row=0,column=0,pady=(40,0))
+    for thu_tu, (index, do_uong) in enumerate(san_pham_hien_thi):
         khung_san_pham_frame = tk.Frame(san_pham_da_chon_frame,bg="#FFFFFF")
         khung_san_pham_frame.columnconfigure(0,weight=8,uniform="cot")
         khung_san_pham_frame.columnconfigure(1,weight=8,uniform="cot")
@@ -403,7 +421,7 @@ def frame_san_pham_da_chon(danh_muc_san_pham, san_pham_da_chon_frame, man_hinh_n
         khung_san_pham_frame.columnconfigure(3,weight=3,uniform="cot")
         khung_san_pham_frame.columnconfigure(4,weight=3,uniform="cot")
         khung_san_pham_frame.rowconfigure(0,weight=1,uniform="hang")
-        khung_san_pham_frame.grid(row=index,column=0,sticky="nsew", pady=(0,50))
+        khung_san_pham_frame.grid(row=thu_tu,column=0,sticky="nsew", pady=(0,50))
         #tên sản phẩm 
         ten_san_pham_da_chon_label = ctk.CTkLabel(
             khung_san_pham_frame,
@@ -471,8 +489,8 @@ def frame_san_pham_da_chon(danh_muc_san_pham, san_pham_da_chon_frame, man_hinh_n
         # giá sản phẩm đã lựa chón
         gia_san_pham_da_chon_label = ctk.CTkLabel(
             khung_san_pham_frame,
-            text=do_uong["gia"]*int(so_luong.get()),
-            font=("arial",15,"bold")
+            text=dinh_dang_so(do_uong["gia"]*int(so_luong.get())),
+            font=("arial",12,"bold")
             )
         gia_san_pham_da_chon_label.grid(row=0,column=2,sticky="nsew")
         
@@ -579,7 +597,7 @@ def hien_thi_khung_tinh_tien(man_hinh_thanh_toan:tk.Frame,tong_so_coc:tk.StringV
     tong_tien_frame.rowconfigure(0,weight=1,uniform="hang")
     tong_tien_frame.columnconfigure(0,weight=3,uniform="cot")
     tong_tien_frame.columnconfigure(1,weight=4,uniform="cot")
-    tong_tien_frame.columnconfigure(2,weight=2,uniform="cot")
+    tong_tien_frame.columnconfigure(2,weight=4,uniform="cot")
     tong_tien_frame.columnconfigure(3,weight=4,uniform="cot")
     tong_tien_frame.grid(row=0,column=1,sticky="nsew")
 
@@ -589,7 +607,7 @@ def hien_thi_khung_tinh_tien(man_hinh_thanh_toan:tk.Frame,tong_so_coc:tk.StringV
         text ="Tổng tiền",
         font=("arial",13,"bold")
         )
-    tong_tien_label.grid(row = 0, column = 1,sticky="nsew")
+    tong_tien_label.grid(row = 0, column = 1,sticky="w")
 
     #label tổng số cốc 
     tong_so_coc_label = ctk.CTkLabel(
@@ -600,7 +618,7 @@ def hien_thi_khung_tinh_tien(man_hinh_thanh_toan:tk.Frame,tong_so_coc:tk.StringV
         border_color="#C9B296",
         border_width=2,
         text =tong_so_coc.get(),
-        font=("arial",13,"bold")
+        font=("arial",10,"bold")
         )
     tong_so_coc_label.grid(row = 0, column = 2)
     tong_so_coc.trace_add("write",lambda *a:tong_so_coc_label.configure(text=tong_so_coc.get()))
@@ -608,11 +626,11 @@ def hien_thi_khung_tinh_tien(man_hinh_thanh_toan:tk.Frame,tong_so_coc:tk.StringV
 
     tong_so_tien_label = ctk.CTkLabel(
         tong_tien_frame,
-        text =tong_tien.get(),
-        font=("arial",20,"bold")
+        text =dinh_dang_so(tong_tien.get()),
+        font=("arial",15,"bold")
         )
     tong_so_tien_label.grid(row = 0,column=3,sticky="nsew")
-    tong_tien.trace_add("write",lambda *a:tong_so_tien_label.configure(text=tong_tien.get()))
+    tong_tien.trace_add("write",lambda *a:tong_so_tien_label.configure(text=dinh_dang_so(tong_tien.get())))
     return {"gio_hang":gio_hang_button,"ghi_chu":ghi_chu_button}
 
 
@@ -637,8 +655,10 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
     tim_kiem_san_pham_da_chon_frame.rowconfigure(0,weight=1,uniform="hang")
     tim_kiem_san_pham_da_chon_frame.columnconfigure(0,weight=1,uniform="cot")
 
+    tu_khoa_tim_kiem = tk.StringVar() #từ khóa đang gõ trong ô tìm kiếm
     khung_tim_kiem = ctk.CTkEntry(
     tim_kiem_san_pham_da_chon_frame,
+    textvariable=tu_khoa_tim_kiem,
     placeholder_text="Tìm đồ uống đã chọn",
     corner_radius=50,
     border_color="#C9B296",
@@ -652,6 +672,37 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
     bg_color= "#FFFFFF"
     )
     khung_tim_kiem.grid(row=0,column=0,sticky="ew",padx=(5,100))
+    #nút ✕ xóa nhanh từ khóa (chỉ hiện khi đang có chữ)
+    xoa_tim_kiem_button = ctk.CTkButton(
+        khung_tim_kiem,
+        text="✕",
+        width=26,
+        height=26,
+        corner_radius=13,
+        font=("arial",11,"bold"),
+        fg_color="#E8D8C3",
+        hover_color="#C9B296",
+        text_color="#2E1F15",
+        command=lambda: tu_khoa_tim_kiem.set("")
+        )
+    khung_tim_kiem.bind("<Escape>",lambda e: tu_khoa_tim_kiem.set("")) #nhấn Esc cũng xóa từ khóa
+
+    #nút ⚙ cài đặt (cạnh thanh tìm kiếm, bên phải): mở màn hình thống kê bán hàng
+    cai_dat_button = ctk.CTkButton(
+        tim_kiem_san_pham_da_chon_frame,
+        text="☰",
+        fg_color="#FFFFFF",
+        bg_color="#FFFFFF",
+        corner_radius=15,
+        font=("arial",18,"bold"),
+        text_color="#2E1F15",
+        width=45,
+        height=45,
+        border_color="#C9B296",
+        border_width=2,
+        command=lambda: mo_thong_ke()
+        )
+    cai_dat_button.place(relx=1.0,x=-10,rely=0.5,anchor="e")
 
     #TODO: sản phẩm đã chọn
     san_pham_da_chon_frame = ctk.CTkScrollableFrame(man_hinh_thanh_toan,fg_color="#FFFFFF")
@@ -684,6 +735,7 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
     #ghi chú đơn hàng + danh sách chờ
     ghi_chu_don = {"noi_dung":""}
     danh_sach_cho = [] #các đơn được cất lại để phục vụ khách khác
+    lich_su_don = [] #các đơn đã bấm Hoàn tất ở danh sách chờ (dùng cho màn hình thống kê)
     bo_dem_ma_don = {"so":0}
     nut_phu = {} #2 nút 🛒 và 📖 trả về từ khung tính tiền
 
@@ -727,29 +779,15 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
             **(thong_tin_them or {})
         })
         xoa_het_san_pham()
+        tu_khoa_tim_kiem.set("") #đơn mới thì bỏ từ khóa tìm kiếm cũ
         giam_gia_dang_ap_dung["gia_tri"] = None
         ghi_chu_don["noi_dung"] = ""
         frame_san_pham_da_chon(danh_sach_san_pham_da_chon,san_pham_da_chon_frame,man_hinh_nen,cap_nhat_tong)
         cap_nhat_tong()
         lam_moi_nut_phu()
 
-    def goi_lai_don(don):
-        #gọi đơn chờ về màn hình thanh toán; nếu đang có đơn thì cất đơn đó vào danh sách chờ trước
-        if don not in danh_sach_cho:
-            return
-        danh_sach_cho.remove(don)
-        cho_don_hien_tai()
-        for m in don["mon"]:
-            mon = dict(m)
-            mon["so_luong"] = tk.StringVar(value=m["so_luong"])
-            danh_sach_san_pham_da_chon.append(mon)
-        giam_gia_dang_ap_dung["gia_tri"] = don["giam_gia"]
-        ghi_chu_don["noi_dung"] = don["ghi_chu"]
-        frame_san_pham_da_chon(danh_sach_san_pham_da_chon,san_pham_da_chon_frame,man_hinh_nen,cap_nhat_tong)
-        cap_nhat_tong()
-        lam_moi_nut_phu()
-
     def xoa_don_cho(don):
+        #dùng cho cả nút "Xóa" và nút "Hoàn tất" ở danh sách chờ (hoàn tất xong không hiện lại ở màn hình thanh toán)
         if don in danh_sach_cho:
             danh_sach_cho.remove(don)
         lam_moi_nut_phu()
@@ -757,9 +795,27 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
     def mo_danh_sach_cho():
         def lay_don_hien_tai():
             return {"so_coc":int(tong_so_coc.get()),"tong":int(tong_tien.get())}
-        hien_thi_man_hinh_danh_sach_cho(man_hinh_nen,danh_sach_cho,lay_don_hien_tai,cho_don_hien_tai,goi_lai_don,xoa_don_cho)
+        hien_thi_man_hinh_danh_sach_cho(man_hinh_nen,danh_sach_cho,lay_don_hien_tai,cho_don_hien_tai,hoan_tat_don=hoan_tat_don,xoa_don_cho=xoa_don_cho)
+
+    def hoan_tat_don(don):
+        #đơn được bấm "Hoàn tất" thì lưu vào lịch sử để thống kê (việc xóa khỏi danh sách chờ do xoa_don_cho lo)
+        lich_su_don.append(don)
+
+    def mo_thong_ke():
+        hien_thi_man_hinh_thong_ke(man_hinh_nen,lich_su_don)
 
     frame_san_pham_da_chon(danh_sach_san_pham_da_chon, san_pham_da_chon_frame, man_hinh_nen, cap_nhat_tong)
+
+    #tìm kiếm: gõ đến đâu lọc danh sách món đã chọn đến đó
+    def loc_san_pham_da_chon(*_):
+        tu_khoa = tu_khoa_tim_kiem.get()
+        san_pham_da_chon_frame.tu_khoa = tu_khoa #frame_san_pham_da_chon đọc từ khóa này để lọc
+        if tu_khoa:
+            xoa_tim_kiem_button.place(relx=0.97,rely=0.5,anchor="e")
+        else:
+            xoa_tim_kiem_button.place_forget()
+        frame_san_pham_da_chon(danh_sach_san_pham_da_chon,san_pham_da_chon_frame,man_hinh_nen,cap_nhat_tong)
+    tu_khoa_tim_kiem.trace_add("write",loc_san_pham_da_chon)
 
     #TODO: tính tiền
 
@@ -813,6 +869,7 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
 
     #hàm để chuyển dữ liệu sang màn thanh toán
     def them_do_uong(do_uong):
+        tu_khoa_tim_kiem.set("") #xóa từ khóa tìm kiếm để món vừa thêm không bị ẩn
         danh_sach_san_pham_da_chon.append({
             "id":do_uong.id,
             "ten":do_uong.ten,

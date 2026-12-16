@@ -19,11 +19,11 @@ def hien_thi_dong_tien(cha,ten,row,mau_chu="#2E1F15"):
     gia_tri_label.grid(row=row,column=1,sticky="e",pady=3)
     return gia_tri_label
 
-def hien_thi_man_hinh_danh_sach_cho(cha:ctk.CTkFrame,danh_sach_cho:list,lay_don_hien_tai=None,cho_don_hien_tai=None,goi_lai_don=None,xoa_don_cho=None):
+def hien_thi_man_hinh_danh_sach_cho(cha:ctk.CTkFrame,danh_sach_cho:list,lay_don_hien_tai=None,cho_don_hien_tai=None,hoan_tat_don=None,xoa_don_cho=None):
     #danh_sach_cho: list các đơn đang chờ, mỗi đơn {"ma","gio","mon":[{"ten","so_luong","gia"}],"tong","ghi_chu","giam_gia"}
     #lay_don_hien_tai: hàm trả về {"so_coc":int,"tong":int} của đơn đang làm
     #cho_don_hien_tai: hàm cất đơn đang làm vào danh sách chờ
-    #goi_lai_don: hàm nhận 1 đơn trong danh sách chờ để gọi lại về màn hình thanh toán
+    #hoan_tat_don: (tùy chọn) hàm nhận 1 đơn vừa hoàn tất, vd: lưu lịch sử, in hóa đơn
     #xoa_don_cho: hàm nhận 1 đơn trong danh sách chờ để xóa
     man_hinh_cho = ctk.CTkToplevel(cha)
     man_hinh_cho.title("Danh sách chờ")
@@ -95,10 +95,8 @@ def hien_thi_man_hinh_danh_sach_cho(cha:ctk.CTkFrame,danh_sach_cho:list,lay_don_
         cho_button.configure(state="normal" if co_mon and cho_don_hien_tai else "disabled")
         if not co_mon:
             goi_y_label.configure(text="Chưa có món nào trong đơn đang làm.")
-        elif danh_sach_cho:
-            goi_y_label.configure(text="Khi gọi lại một đơn, đơn đang làm sẽ tự chuyển vào danh sách chờ.")
         else:
-            goi_y_label.configure(text="Cất đơn lại để phục vụ khách khác, có thể gọi lại bất cứ lúc nào.")
+            goi_y_label.configure(text="Cất đơn lại để phục vụ khách khác, bấm “Hoàn tất” khi đơn đã xong.")
 
     def tao_nut_xoa(cha_nut,don):
         #bấm lần 1 để xác nhận, bấm lần 2 mới xóa (tránh xóa nhầm)
@@ -124,10 +122,13 @@ def hien_thi_man_hinh_danh_sach_cho(cha:ctk.CTkFrame,danh_sach_cho:list,lay_don_
         nut.configure(command=bam)
         return nut
 
-    def goi_lai(don):
-        if goi_lai_don is not None:
-            goi_lai_don(don)
-        man_hinh_cho.destroy()
+    def hoan_tat(don):
+        if hoan_tat_don is not None:
+            hoan_tat_don(don)
+        if xoa_don_cho is not None:
+            xoa_don_cho(don)   #xóa đơn khỏi danh_sach_cho
+        ve_danh_sach()
+        cap_nhat_phai()
 
     def tao_the_don(hang,don):
         the = ctk.CTkFrame(danh_sach_scroll,fg_color="#FFFFFF",border_color="#C9B296",border_width=1,corner_radius=15)
@@ -159,8 +160,8 @@ def hien_thi_man_hinh_danh_sach_cho(cha:ctk.CTkFrame,danh_sach_cho:list,lay_don_
         #nút hành động (cột phải)
         nut_the_frame = ctk.CTkFrame(the,fg_color="#FFFFFF")
         nut_the_frame.grid(row=0,column=1,sticky="e",padx=14)
-        ctk.CTkButton(nut_the_frame,text="Gọi lại",width=96,height=36,corner_radius=10,fg_color=MAU_CHINH,hover_color="#7F3B17",
-                      text_color="#FFFFFF",font=("arial",13,"bold"),command=lambda: goi_lai(don)).pack(pady=(0,8))
+        ctk.CTkButton(nut_the_frame,text="Hoàn tất",width=96,height=36,corner_radius=10,fg_color="#3F7D4E",hover_color="#336640",
+                      text_color="#FFFFFF",font=("arial",13,"bold"),command=lambda: hoan_tat(don)).pack(pady=(0,8))
         tao_nut_xoa(nut_the_frame,don).pack()
 
     def ve_danh_sach():
