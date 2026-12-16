@@ -342,12 +342,18 @@
 
 
 
-    
+
 import tkinter as tk
 import customtkinter as ctk
 from ui.man_hinh_bo_sung.man_hinh_tuy_chon import hien_thi_size_button
 from ui.man_hinh_bo_sung.man_hinh_tuy_chon import hien_thi_man_hinh_tuy_chon
 from logic import tang_giam_so_luong_mon,check_so
+from logic.xu_ly_chung import lay_thuoc_tinh_do_uong
+from ui.man_hinh_tong.thanh_toan import hien_thi_man_hinh_thanh_toan
+from ui.man_hinh_bo_sung.man_hinh_giam_gia import hien_thi_man_hinh_giam_gia,tinh_so_tien_giam
+from ui.man_hinh_bo_sung.man_hinh_ghi_chu import hien_thi_man_hinh_ghi_chu
+from ui.man_hinh_bo_sung.man_hinh_danh_sach_cho import hien_thi_man_hinh_danh_sach_cho
+from datetime import datetime
 def thay_doi_gia_tien(do_uong,gia_san_pham_da_chon_label:tk.Label,cap_nhat_tong=None):
     check_so(do_uong["so_luong"])
     gia_san_pham_da_chon_label.configure(text = do_uong["gia"] *int(do_uong["so_luong"].get()))
@@ -366,6 +372,24 @@ def xoa_san_pham_da_chon(do_uong, danh_muc_san_pham, san_pham_da_chon_frame, man
     frame_san_pham_da_chon(danh_muc_san_pham, san_pham_da_chon_frame, man_hinh_nen, cap_nhat_tong)
     if cap_nhat_tong:
         cap_nhat_tong()
+
+
+def mo_tuy_chon_san_pham(do_uong, danh_muc_san_pham, san_pham_da_chon_frame, man_hinh_nen, cap_nhat_tong=None):
+    #mở màn hình tùy chọn đúng với sản phẩm đã chọn, các nhóm thuộc tính lấy từ database theo id sản phẩm
+    gia_goc = do_uong.get("gia_goc",do_uong["gia"])
+    def luu_tuy_chon(ket_qua):
+        do_uong["gia_goc"] = gia_goc
+        do_uong["gia"] = ket_qua["don_gia"] #giá 1 ly sau khi cộng phụ thu size/topping
+        do_uong["thuoc_tinh"] = ket_qua["thuoc_tinh"]
+        frame_san_pham_da_chon(danh_muc_san_pham, san_pham_da_chon_frame, man_hinh_nen, cap_nhat_tong)
+        if cap_nhat_tong:
+            cap_nhat_tong()
+    hien_thi_man_hinh_tuy_chon(
+        man_hinh_nen,
+        {"id":do_uong["id"],"ten":do_uong["ten"],"gia":gia_goc,
+         "nhom_thuoc_tinh":lay_thuoc_tinh_do_uong(do_uong["id"]),
+         "da_chon":do_uong["thuoc_tinh"]},
+        luu_tuy_chon)
 
 
 def frame_san_pham_da_chon(danh_muc_san_pham, san_pham_da_chon_frame, man_hinh_nen, cap_nhat_tong=None):
@@ -466,7 +490,7 @@ def frame_san_pham_da_chon(danh_muc_san_pham, san_pham_da_chon_frame, man_hinh_n
             font=("arial",8,"bold"),
             fg_color="#E8D8C3",
             text_color="#2E1F15",
-            command= lambda :hien_thi_man_hinh_tuy_chon(man_hinh_nen)
+            command= lambda du=do_uong: mo_tuy_chon_san_pham(du, danh_muc_san_pham, san_pham_da_chon_frame, man_hinh_nen, cap_nhat_tong)
             )
         option_button.grid(row = 0,column =3)
 
@@ -485,7 +509,7 @@ def frame_san_pham_da_chon(danh_muc_san_pham, san_pham_da_chon_frame, man_hinh_n
         xoa_san_pham_button.grid(row=0,column =4)
         
 
-def hien_thi_khung_tinh_tien(man_hinh_thanh_toan:tk.Frame,tong_so_coc:tk.StringVar,tong_tien:tk.StringVar):
+def hien_thi_khung_tinh_tien(man_hinh_thanh_toan:tk.Frame,tong_so_coc:tk.StringVar,tong_tien:tk.StringVar,mo_giam_gia=None,mo_ghi_chu=None,mo_danh_sach_cho=None):
 
     tinh_tien_frame = tk.Frame(man_hinh_thanh_toan,bg="#FFFFFF")
     tinh_tien_frame.rowconfigure(0,weight=1,uniform="hang")
@@ -512,7 +536,8 @@ def hien_thi_khung_tinh_tien(man_hinh_thanh_toan:tk.Frame,tong_so_coc:tk.StringV
         width =45,
         height =45,
         border_color="#C9B296",
-        border_width=2
+        border_width=2,
+        command=mo_danh_sach_cho
         )
     gio_hang_button.grid(row = 0,column=0,padx=(5,0))
     #ghi chú
@@ -527,7 +552,8 @@ def hien_thi_khung_tinh_tien(man_hinh_thanh_toan:tk.Frame,tong_so_coc:tk.StringV
         width =45,
         height =45,
         border_color="#C9B296",
-        border_width=2
+        border_width=2,
+        command=mo_ghi_chu
         )
     ghi_chu_button.grid(row = 0,column=1,padx=(5,0))
 
@@ -543,7 +569,8 @@ def hien_thi_khung_tinh_tien(man_hinh_thanh_toan:tk.Frame,tong_so_coc:tk.StringV
         width = 45,
         height = 45,
         border_color="#C9B296",
-        border_width= 2
+        border_width= 2,
+        command=mo_giam_gia
         )
     giam_gia_button.grid(row = 0,column = 2,padx=(5,0))
 
@@ -586,6 +613,7 @@ def hien_thi_khung_tinh_tien(man_hinh_thanh_toan:tk.Frame,tong_so_coc:tk.StringV
         )
     tong_so_tien_label.grid(row = 0,column=3,sticky="nsew")
     tong_tien.trace_add("write",lambda *a:tong_so_tien_label.configure(text=tong_tien.get()))
+    return {"gio_hang":gio_hang_button,"ghi_chu":ghi_chu_button}
 
 
 #TODO: hàm chính
@@ -634,16 +662,109 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
     
     danh_sach_san_pham_da_chon = []
 
+    giam_gia_dang_ap_dung = {"gia_tri":None} #{"loai":...,"gia_tri":...} hoặc None
+
+    def tinh_tam_tinh():
+        return sum(d["gia"]*int(d["so_luong"].get()) for d in danh_sach_san_pham_da_chon)
+
     def cap_nhat_tong():
         tong_so_coc.set(str(sum(int(d["so_luong"].get()) for d in danh_sach_san_pham_da_chon)))
-        tong_tien.set(str(sum(d["gia"]*int(d["so_luong"].get()) for d in danh_sach_san_pham_da_chon)))
+        tam_tinh = tinh_tam_tinh()
+        so_giam = tinh_so_tien_giam(tam_tinh,giam_gia_dang_ap_dung["gia_tri"])
+        tong_tien.set(str(tam_tinh - so_giam)) #tổng tiền hiển thị và thanh toán là số tiền sau giảm giá
+
+    #mở màn hình giảm giá cho đơn hàng hiện tại
+    def mo_giam_gia():
+        tam_tinh = tinh_tam_tinh()
+        def ap_dung_giam_gia(giam_gia):
+            giam_gia_dang_ap_dung["gia_tri"] = giam_gia #None nếu xóa giảm giá
+            cap_nhat_tong()
+        hien_thi_man_hinh_giam_gia(man_hinh_nen,tam_tinh,giam_gia_dang_ap_dung["gia_tri"],ap_dung_giam_gia)
+
+    #ghi chú đơn hàng + danh sách chờ
+    ghi_chu_don = {"noi_dung":""}
+    danh_sach_cho = [] #các đơn được cất lại để phục vụ khách khác
+    bo_dem_ma_don = {"so":0}
+    nut_phu = {} #2 nút 🛒 và 📖 trả về từ khung tính tiền
+
+    def lam_moi_nut_phu():
+        #nút có viền nâu + nền be khi đang có ghi chú / đang có đơn chờ
+        for ten,co_du_lieu in (("ghi_chu",bool(ghi_chu_don["noi_dung"])),("gio_hang",bool(danh_sach_cho))):
+            if ten in nut_phu:
+                nut_phu[ten].configure(fg_color="#F5EBDC" if co_du_lieu else "#FFFFFF",
+                                       border_color="#8A4318" if co_du_lieu else "#C9B296")
+
+    def mo_ghi_chu():
+        def luu_ghi_chu(noi_dung):
+            ghi_chu_don["noi_dung"] = noi_dung #chuỗi rỗng nếu xóa ghi chú
+            lam_moi_nut_phu()
+        hien_thi_man_hinh_ghi_chu(man_hinh_nen,ghi_chu_don["noi_dung"],luu_ghi_chu)
+
+    def xoa_het_san_pham():
+        for d in danh_sach_san_pham_da_chon:
+            if "trace_id" in d:
+                d["so_luong"].trace_remove("write",d["trace_id"])
+        danh_sach_san_pham_da_chon.clear()
+
+    def cho_don_hien_tai(thong_tin_them=None):
+        #cất đơn đang làm vào danh sách chờ rồi làm trống màn hình thanh toán
+        #thong_tin_them: thông tin ghi kèm đơn (vd hình thức thanh toán khi khách đã thanh toán)
+        if not danh_sach_san_pham_da_chon:
+            return
+        bo_dem_ma_don["so"] += 1
+        mon = []
+        for d in danh_sach_san_pham_da_chon:
+            ban_sao = {k:v for k,v in d.items() if k != "trace_id"}
+            ban_sao["so_luong"] = int(d["so_luong"].get())
+            mon.append(ban_sao)
+        danh_sach_cho.append({
+            "ma":bo_dem_ma_don["so"],
+            "gio":datetime.now().strftime("%H:%M"),
+            "mon":mon,
+            "giam_gia":giam_gia_dang_ap_dung["gia_tri"],
+            "ghi_chu":ghi_chu_don["noi_dung"],
+            "tong":int(tong_tien.get()),
+            **(thong_tin_them or {})
+        })
+        xoa_het_san_pham()
+        giam_gia_dang_ap_dung["gia_tri"] = None
+        ghi_chu_don["noi_dung"] = ""
+        frame_san_pham_da_chon(danh_sach_san_pham_da_chon,san_pham_da_chon_frame,man_hinh_nen,cap_nhat_tong)
+        cap_nhat_tong()
+        lam_moi_nut_phu()
+
+    def goi_lai_don(don):
+        #gọi đơn chờ về màn hình thanh toán; nếu đang có đơn thì cất đơn đó vào danh sách chờ trước
+        if don not in danh_sach_cho:
+            return
+        danh_sach_cho.remove(don)
+        cho_don_hien_tai()
+        for m in don["mon"]:
+            mon = dict(m)
+            mon["so_luong"] = tk.StringVar(value=m["so_luong"])
+            danh_sach_san_pham_da_chon.append(mon)
+        giam_gia_dang_ap_dung["gia_tri"] = don["giam_gia"]
+        ghi_chu_don["noi_dung"] = don["ghi_chu"]
+        frame_san_pham_da_chon(danh_sach_san_pham_da_chon,san_pham_da_chon_frame,man_hinh_nen,cap_nhat_tong)
+        cap_nhat_tong()
+        lam_moi_nut_phu()
+
+    def xoa_don_cho(don):
+        if don in danh_sach_cho:
+            danh_sach_cho.remove(don)
+        lam_moi_nut_phu()
+
+    def mo_danh_sach_cho():
+        def lay_don_hien_tai():
+            return {"so_coc":int(tong_so_coc.get()),"tong":int(tong_tien.get())}
+        hien_thi_man_hinh_danh_sach_cho(man_hinh_nen,danh_sach_cho,lay_don_hien_tai,cho_don_hien_tai,goi_lai_don,xoa_don_cho)
 
     frame_san_pham_da_chon(danh_sach_san_pham_da_chon, san_pham_da_chon_frame, man_hinh_nen, cap_nhat_tong)
 
     #TODO: tính tiền
 
 
-    hien_thi_khung_tinh_tien(man_hinh_thanh_toan,tong_tien=tong_tien,tong_so_coc=tong_so_coc)
+    nut_phu.update(hien_thi_khung_tinh_tien(man_hinh_thanh_toan,tong_tien=tong_tien,tong_so_coc=tong_so_coc,mo_giam_gia=mo_giam_gia,mo_ghi_chu=mo_ghi_chu,mo_danh_sach_cho=mo_danh_sach_cho))
     
 
     #TODO: thanh_toan(1 hàng ,2 cột)
@@ -667,6 +788,17 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
         )
     tam_tinh_button.grid(row =0 ,column =0,sticky="nsew",padx=5,pady=(0,15))
 
+    #mở màn hình thanh toán (chọn chuyển khoản / tiền mặt) cho các món đang có trong đơn
+    def mo_thanh_toan():
+        if not danh_sach_san_pham_da_chon:
+            return
+        mon_da_chon = [{"ten":d["ten"],"so_luong":int(d["so_luong"].get()),"thanh_tien":d["gia"]*int(d["so_luong"].get())} for d in danh_sach_san_pham_da_chon]
+        def thanh_toan_xong(hinh_thuc,so_tien_khach_dua):
+            #khách xác nhận thanh toán xong thì đưa đơn vào danh sách chờ (kèm hình thức thanh toán)
+            #hàm này cũng làm trống màn hình thanh toán và bỏ giảm giá, ghi chú của đơn cũ
+            cho_don_hien_tai({"hinh_thuc":hinh_thuc,"so_tien_khach_dua":so_tien_khach_dua})
+        hien_thi_man_hinh_thanh_toan(man_hinh_nen,mon_da_chon,int(tong_tien.get()),thanh_toan_xong)
+
     #Thanh toán:
     thanh_toan_button =ctk.CTkButton(
         thanh_toan_frame,
@@ -674,7 +806,8 @@ def hien_thi_thanh_toan (man_hinh_nen:ctk.CTkFrame):
         font=("arial",13,"bold"),
         text_color="#FFFFFF",
         fg_color="#8A4318",
-        corner_radius=100
+        corner_radius=100,
+        command=mo_thanh_toan
     )
     thanh_toan_button.grid(row =0 ,column =1,sticky="nsew",padx=5,pady=(0,15))
 
